@@ -450,10 +450,7 @@ class SkyModel(ESOQueryBase):
 
     def write(self, local_filename, **kwargs):
         """Write data to file."""
-        try:
-            self.data.writeto(local_filename, **kwargs)
-        except (IOError, FileNotFoundError):
-            logger.exception("Exception raised trying to write fits file.")
+        self.data.writeto(local_filename, **kwargs)
 
     def getdata(self):
         """Deprecated feature.

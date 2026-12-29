@@ -103,6 +103,28 @@ class TestSkycalcParamsValidateMethod:
 
 
 class TestSkyCalcParamsGetSkySpectrum:
+    def test_overwrite_requires_opt_in(self, skp, tmp_path, monkeypatch):
+        def local_spectrum(model, **params):
+            spectrum = table.Table({"lam": [1.0], "trans": [0.9],
+                                    "flux": [params["airmass"]]})
+            model.data = fits.HDUList([fits.PrimaryHDU(),
+                                       fits.BinTableHDU(spectrum)])
+
+        monkeypatch.setattr(ui.SkyModel, "__call__", local_spectrum)
+        path = tmp_path / "sky.fits"
+        skp["airmass"] = 1.0
+        skp.get_sky_spectrum(filename=path)
+        skp["airmass"] = 2.0
+        with pytest.raises(OSError):
+            skp.get_sky_spectrum(filename=path)
+        assert fits.getdata(path)["flux"][0] == 1.0
+
+        skp.get_sky_spectrum(filename=path, overwrite=True)
+        assert fits.getdata(path)["flux"][0] == 2.0
+
+        with pytest.raises(FileNotFoundError):
+            skp.get_sky_spectrum(filename=tmp_path / "missing" / "sky.fits")
+
     @pytest.mark.webtest
     def test_returns_data_with_valid_parameters(self, skp_small):
         tbl = skp_small.get_sky_spectrum()

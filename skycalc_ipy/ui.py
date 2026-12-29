@@ -144,6 +144,8 @@ class SkyCalc:
         self,
         return_type: Literal["table", "array", "synphot", "fits"] = "table",
         filename: Path | str | None = None,
+        *,
+        overwrite: bool = False,
     ):
         """
         Retrieve a fits.HDUList object from the SkyCalc server.
@@ -162,6 +164,9 @@ class SkyCalc:
         filename : Path, str, optional
             Default None. If not None, the returned fits.HDUList object is
             saved to disk under this path.
+        overwrite : bool, optional
+            If True, replace an existing file at ``filename``. By default,
+            an existing file is left untouched and an ``OSError`` is raised.
 
         Returns
         -------
@@ -180,7 +185,7 @@ class SkyCalc:
         skm(**self.values)
         self.last_skycalc_response = skm.data
         if filename is not None:
-            skm.write(filename)
+            skm.write(filename, overwrite=overwrite)
 
         with warnings.catch_warnings():
             warnings.filterwarnings(
